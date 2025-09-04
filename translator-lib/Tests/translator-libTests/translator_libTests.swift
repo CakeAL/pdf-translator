@@ -1,6 +1,13 @@
-import Testing
+import XCTest
 @testable import translator_lib
 
-@Test func example() async throws {
-    // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+@available(macOS 26, *)
+final class TranslateTests: XCTestCase {
+    func testTranslate() async throws {
+        let inputText = "Hello, world!"
+        let expectedOutput = "你好，世界！"
+        let result = try await performTranslation(text: inputText)
+        print(result)
+//        XCTAssertEqual(result, expectedOutput, "翻译结果与预期不符")
+    }
 }

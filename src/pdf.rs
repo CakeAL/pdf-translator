@@ -12,7 +12,7 @@ impl Pdf {
     }
 
     pub fn parse_pdf(&self) -> Result<String> {
-        let mut text = String::new();
+        let text = String::new();
 
         // 遍历所有页面
         for (page_num, _) in self.0.get_pages() {
