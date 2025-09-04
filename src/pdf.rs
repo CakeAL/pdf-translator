@@ -17,7 +17,8 @@ impl Pdf {
         // 遍历所有页面
         for (page_num, _) in self.0.get_pages() {
             if let Ok(page_text) = self.0.extract_text(&[page_num]) {
-                text.push_str(&page_text);
+                println!("Page: {}\n{:?}", page_num, page_text);
+                // text.push_str(&page_text);
             }
         }
 
