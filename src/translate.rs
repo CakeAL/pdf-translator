@@ -1,6 +1,23 @@
 use swift_rs::{swift, SRString};
+use anyhow::{anyhow, Result};
 
 swift!(fn translate(text: SRString) -> SRString);
+
+// 需要先加载模型，尝试进行一次翻译来启动，尝试3次
+pub fn start_translator() -> Result<()> {
+    for _ in 0..3 {
+        if execute_translate("233") == "Translation failed".to_string() {
+            continue;
+        } else {
+            return Ok(());
+        }
+    }
+    Err(anyhow!("加载翻译模型失败!!!"))
+}
+
+pub fn execute_translate(text: &str) -> String {
+    unsafe { translate(text.into()).to_string() }
+}
 
 #[cfg(test)]
 mod tests {
@@ -8,8 +25,9 @@ mod tests {
 
     #[test]
     fn test_translate() {
-        let text = "Hello, world!".into();
-        let translated = unsafe { translate(text) };
+        start_translator().unwrap();
+        let text = "Hello, World!";
+        let translated = execute_translate(text);
         dbg!(translated.to_string());
     }
 }
