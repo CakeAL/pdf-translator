@@ -6,7 +6,7 @@ swift!(fn translate(text: SRString) -> SRString);
 // 需要先加载模型，尝试进行一次翻译来启动，尝试3次
 pub fn start_translator() -> Result<()> {
     for _ in 0..3 {
-        if execute_translate("233") == "Translation failed".to_string() {
+        if execute_translate("233") == "Translation failed" {
             continue;
         } else {
             return Ok(());
