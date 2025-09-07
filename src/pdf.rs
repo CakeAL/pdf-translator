@@ -1,21 +1,24 @@
-use anyhow::Result;
+use std::path::PathBuf;
+
+use anyhow::{Result, anyhow};
 use lopdf::{Document, Object, StringFormat, dictionary};
 
 use crate::translate::execute_translate;
 
 pub struct Pdf {
     doc: Document,
-    // font_path: PathBuf,
-    // font_name: String,
+    path: PathBuf,
 }
 
 impl Pdf {
     pub fn new(path: &str) -> Result<Self> {
-        let doc = Document::load(path)?;
-        Ok(Self { doc })
+        let path = PathBuf::from(path);
+        let doc = Document::load(&path)?;
+        Ok(Self { doc, path })
     }
 
     pub fn parse_pdf(&mut self) -> Result<()> {
+        let total_pages = self.doc.get_pages().len();
         for (page_num, page_id) in self.doc.get_pages() {
             if let Ok(mut page_text) = self.doc.extract_text(&[page_num]) {
                 // 翻译
@@ -57,8 +60,27 @@ impl Pdf {
                     dict.set("Annots", Object::Array(annots)); // 添加新注释
                 }
             }
+            print!(
+                "\rPage {} has been translated. {:.2}% finished......",
+                page_num,
+                page_num as f32 / total_pages as f32 * 100.0
+            );
         }
-        let _ = self.doc.save("test.pdf");
+        println!();
+        let new_pdf_name = format!(
+            "{}-zh.pdf",
+            self.path
+                .file_stem()
+                .and_then(|name| name.to_str())
+                .unwrap_or_default()
+        );
+        let new_pdf_path = self
+            .path
+            .parent()
+            .ok_or(anyhow!("Failed to get parent directory"))?
+            .join(new_pdf_name);
+        let _ = self.doc.save(new_pdf_path);
+        println!("Done!");
         Ok(())
     }
 }
@@ -69,7 +91,7 @@ mod tests {
 
     #[test]
     fn test_parse_pdf() {
-        let mut pdf = Pdf::new("/Users/cakeal/Downloads/TestPDF.pdf").unwrap();
+        let mut pdf = Pdf::new("/Users/cakeal/Downloads/TestPDF1.pdf").unwrap();
         dbg!(pdf.parse_pdf().unwrap());
     }
 }
